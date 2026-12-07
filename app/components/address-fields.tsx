@@ -33,7 +33,10 @@ export function AddressFields({ errors, defaultValues }: Props) {
       />
       <div className="field-row">
         <StateSelect error={errors.state} defaultValue={defaultValues?.state} />
-        <ZipCodeInput defaultValue={defaultValues?.postalCode} error={errors.postalCode} />
+        <ZipCodeInput
+          defaultValue={defaultValues?.postalCode}
+          error={errors.postalCode}
+        />
       </div>
     </>
   )

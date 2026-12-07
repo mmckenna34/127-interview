@@ -4,7 +4,12 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { isSubmissionReceipt, readSubmissionError } from '../intake-api'
 import { draftSectionFieldNames } from '../submission-fields'
-import type { DraftSection, FieldErrors, FieldName, IntakeDraft } from '../submission-fields'
+import type {
+  DraftSection,
+  FieldErrors,
+  FieldName,
+  IntakeDraft,
+} from '../submission-fields'
 
 type IntakeDraftContext = {
   draft: IntakeDraft
@@ -27,9 +32,14 @@ const DraftContext = createContext<IntakeDraftContext | null>(null)
 const draftStorageKey = 'intakeDraftId'
 const submissionError = 'Your submission could not be saved. Try again.'
 
-export function readDraftFields(form: HTMLFormElement, names: readonly FieldName[]): IntakeDraft {
+export function readDraftFields(
+  form: HTMLFormElement,
+  names: readonly FieldName[],
+): IntakeDraft {
   const data = new FormData(form)
-  return Object.fromEntries(names.map((name) => [name, String(data.get(name) ?? '')]))
+  return Object.fromEntries(
+    names.map((name) => [name, String(data.get(name) ?? '')]),
+  )
 }
 
 export function IntakeDraftProvider({ children }: { children: ReactNode }) {
@@ -38,7 +48,8 @@ export function IntakeDraftProvider({ children }: { children: ReactNode }) {
   const [draftId, setDraftId] = useState<string | null>(null)
   const [errors, setErrors] = useState<FieldErrors>({})
   const [confirmationId, setConfirmationId] = useState<string | null>(null)
-  const [restoreStatus, setRestoreStatus] = useState<IntakeDraftContext['restoreStatus']>('loading')
+  const [restoreStatus, setRestoreStatus] =
+    useState<IntakeDraftContext['restoreStatus']>('loading')
   const [restoreAttempt, setRestoreAttempt] = useState(0)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submissionMessage, setSubmissionMessage] = useState('')
@@ -54,7 +65,10 @@ export function IntakeDraftProvider({ children }: { children: ReactNode }) {
         const id = sessionStorage.getItem(draftStorageKey)
         if (!id) return
 
-        const response = await fetch(`/api/drafts?id=${encodeURIComponent(id)}`, { signal: controller.signal })
+        const response = await fetch(
+          `/api/drafts?id=${encodeURIComponent(id)}`,
+          { signal: controller.signal },
+        )
         if (response.status === 404 || response.status === 400) {
           sessionStorage.removeItem(draftStorageKey)
           return
@@ -107,9 +121,11 @@ export function IntakeDraftProvider({ children }: { children: ReactNode }) {
   }
 
   function isSectionSaved(section: DraftSection) {
-    return draftSectionFieldNames[section].every((name) => (
-      savedDraft[name] !== undefined && savedDraft[name] === draft[name]?.trim()
-    ))
+    return draftSectionFieldNames[section].every(
+      (name) =>
+        savedDraft[name] !== undefined &&
+        savedDraft[name] === draft[name]?.trim(),
+    )
   }
 
   function completeDraft(id: string) {
@@ -162,11 +178,24 @@ export function IntakeDraftProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <DraftContext.Provider value={{
-      draft, ensureDraftId, updateDraft, markSectionSaved, isSectionSaved,
-      errors, setErrors, restoreStatus, retryRestore, isSubmitting, submissionMessage,
-      submitDraft, confirmationId, startNewSubmission,
-    }}>
+    <DraftContext.Provider
+      value={{
+        draft,
+        ensureDraftId,
+        updateDraft,
+        markSectionSaved,
+        isSectionSaved,
+        errors,
+        setErrors,
+        restoreStatus,
+        retryRestore,
+        isSubmitting,
+        submissionMessage,
+        submitDraft,
+        confirmationId,
+        startNewSubmission,
+      }}
+    >
       {children}
     </DraftContext.Provider>
   )

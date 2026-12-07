@@ -1,7 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import { isDraftId } from '../../intake-api'
 import type { SubmissionResponse } from '../../intake-api'
-import { hasSubmission, readDraft, removeDraft, saveSubmission } from '../../intake-storage'
+import {
+  hasSubmission,
+  readDraft,
+  removeDraft,
+  saveSubmission,
+} from '../../intake-storage'
 import { validateSubmission } from '../../validate-submission'
 
 export const runtime = 'nodejs'
@@ -19,12 +24,13 @@ export async function POST(request: Request) {
   }
 
   try {
-    if (draftId && await hasSubmission(draftId)) return reply({ id: draftId })
+    if (draftId && (await hasSubmission(draftId))) return reply({ id: draftId })
 
     const draft = draftId ? await readDraft(draftId) : null
     const validation = validateSubmission(draftId ? { ...draft, notes } : input)
     if (!validation.valid) {
-      if (draftId && await hasSubmission(draftId)) return reply({ id: draftId })
+      if (draftId && (await hasSubmission(draftId)))
+        return reply({ id: draftId })
       return reply(validation.error, 400)
     }
 
@@ -53,6 +59,9 @@ export async function POST(request: Request) {
     if (draftId) await removeDraft(draftId).catch(() => undefined)
     return reply({ id }, 201)
   } catch {
-    return reply({ message: 'Your submission could not be saved. Try again.' }, 500)
+    return reply(
+      { message: 'Your submission could not be saved. Try again.' },
+      500,
+    )
   }
 }

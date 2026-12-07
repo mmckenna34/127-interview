@@ -4,7 +4,8 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: 'Intake form',
-  description: 'Enter personal information, a mailing address, and optional notes.',
+  description:
+    'Enter personal information, a mailing address, and optional notes.',
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {

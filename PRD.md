@@ -12,11 +12,11 @@ Each section has its own URL. The form validates each section before advancing. 
 
 The home page opens the Personal information step. Each page renders its section heading and step indicator on the server. The form controls load after the browser restores the draft.
 
-| Step | Page | Forward action | Validation |
-| --- | --- | --- | --- |
-| 1 | Personal information at `/intake/personal-information` | Continue saves personal information to a local draft | Require full name, a valid email address, and a valid phone number |
-| 2 | Address at `/intake/address` | Continue saves the address to the same draft | Require street address, city, a U.S. state or D.C., and a ZIP code with 5 or 9 digits |
-| 3 | Additional information at `/intake/additional-information` | Submit adds notes and saves the complete record | Allow blank notes and enforce the 2,000-character limit |
+| Step | Page                                                       | Forward action                                       | Validation                                                                            |
+| ---- | ---------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| 1    | Personal information at `/intake/personal-information`     | Continue saves personal information to a local draft | Require full name, a valid email address, and a valid phone number                    |
+| 2    | Address at `/intake/address`                               | Continue saves the address to the same draft         | Require street address, city, a U.S. state or D.C., and a ZIP code with 5 or 9 digits |
+| 3    | Additional information at `/intake/additional-information` | Submit adds notes and saves the complete record      | Allow blank notes and enforce the 2,000-character limit                               |
 
 On Continue or Submit, show inline errors for the current page and focus its first invalid input. Keep the user’s entries and stay on that page until its errors are resolved.
 
@@ -26,17 +26,17 @@ Pages 2 and 3 have a Back action that keeps in-progress edits while moving betwe
 
 The prototype uses a U.S. mailing address. Apartment, suite, or unit and notes are optional.
 
-| Section | Field | Required | Behavior |
-| --- | --- | --- | --- |
-| Personal information | Full name | Yes | One text field |
-| Personal information | Email | Yes | Validate email format |
-| Personal information | Phone | Yes | Require a 10-digit North American number. Insert dashes as the user types and store the result as text. |
-| Address | Street address | Yes | Address line 1 |
-| Address | Apartment, suite, or unit | No | Save an empty string when left blank |
-| Address | City | Yes | Text field |
-| Address | State | Yes | Select a U.S. state or D.C. |
-| Address | ZIP code | Yes | Accept five digits or nine digits for ZIP+4. Store as text to preserve leading zeros. |
-| Additional information | Notes | No | Multiline text, up to 2,000 characters |
+| Section                | Field                     | Required | Behavior                                                                                                |
+| ---------------------- | ------------------------- | -------- | ------------------------------------------------------------------------------------------------------- |
+| Personal information   | Full name                 | Yes      | One text field                                                                                          |
+| Personal information   | Email                     | Yes      | Validate email format                                                                                   |
+| Personal information   | Phone                     | Yes      | Require a 10-digit North American number. Insert dashes as the user types and store the result as text. |
+| Address                | Street address            | Yes      | Address line 1                                                                                          |
+| Address                | Apartment, suite, or unit | No       | Save an empty string when left blank                                                                    |
+| Address                | City                      | Yes      | Text field                                                                                              |
+| Address                | State                     | Yes      | Select a U.S. state or D.C.                                                                             |
+| Address                | ZIP code                  | Yes      | Accept five digits or nine digits for ZIP+4. Store as text to preserve leading zeros.                   |
+| Additional information | Notes                     | No       | Multiline text, up to 2,000 characters                                                                  |
 
 ## Submission behavior
 

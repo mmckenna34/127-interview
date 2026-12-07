@@ -20,8 +20,18 @@ export type DraftFieldName = RequiredFieldName | 'addressLine2'
 export type FieldName = DraftFieldName | 'notes'
 export type FieldErrors = Partial<Record<FieldName, string>>
 
-export const personalInformationFieldNames = ['fullName', 'email', 'phone'] as const satisfies readonly RequiredFieldName[]
-export const addressFieldNames = ['addressLine1', 'addressLine2', 'city', 'state', 'postalCode'] as const satisfies readonly DraftFieldName[]
+export const personalInformationFieldNames = [
+  'fullName',
+  'email',
+  'phone',
+] as const satisfies readonly RequiredFieldName[]
+export const addressFieldNames = [
+  'addressLine1',
+  'addressLine2',
+  'city',
+  'state',
+  'postalCode',
+] as const satisfies readonly DraftFieldName[]
 
 export const draftSectionFieldNames = {
   personalInformation: personalInformationFieldNames,

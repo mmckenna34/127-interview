@@ -1,5 +1,13 @@
 import { randomUUID } from 'node:crypto'
-import { access, link, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import {
+  access,
+  link,
+  mkdir,
+  readFile,
+  rename,
+  rm,
+  writeFile,
+} from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import type { DraftSection, IntakeDraft } from './submission-fields'
 
@@ -21,7 +29,10 @@ function sectionPath(id: string, section: DraftSection) {
   return join(draftDirectory(id), `${section}.json`)
 }
 
-async function readSection(id: string, section: DraftSection): Promise<IntakeDraft | null> {
+async function readSection(
+  id: string,
+  section: DraftSection,
+): Promise<IntakeDraft | null> {
   try {
     return JSON.parse(await readFile(sectionPath(id, section), 'utf8'))
   } catch (error) {
@@ -41,7 +52,10 @@ export async function readDraft(id: string): Promise<IntakeDraft | null> {
   return {
     ...values,
     phone: typeof phone === 'string' ? phone.replace(/^\+?1[ .-]?/, '') : phone,
-    postalCode: typeof postalCode === 'string' ? postalCode.replace(/^(\d{5})-(\d{4})$/, '$1$2') : postalCode,
+    postalCode:
+      typeof postalCode === 'string'
+        ? postalCode.replace(/^(\d{5})-(\d{4})$/, '$1$2')
+        : postalCode,
   }
 }
 
@@ -59,7 +73,10 @@ async function writeJson(path: string, value: unknown, replace: boolean) {
   const temporaryPath = join(dirname(path), `${randomUUID()}.tmp`)
 
   try {
-    await writeFile(temporaryPath, `${JSON.stringify(value, null, 2)}\n`, { flag: 'wx', mode: 0o600 })
+    await writeFile(temporaryPath, `${JSON.stringify(value, null, 2)}\n`, {
+      flag: 'wx',
+      mode: 0o600,
+    })
     if (replace) await rename(temporaryPath, path)
     else await link(temporaryPath, path)
   } finally {
@@ -67,7 +84,11 @@ async function writeJson(path: string, value: unknown, replace: boolean) {
   }
 }
 
-export async function saveDraftSection(id: string, section: DraftSection, values: IntakeDraft) {
+export async function saveDraftSection(
+  id: string,
+  section: DraftSection,
+  values: IntakeDraft,
+) {
   if (section === 'personalInformation') {
     await mkdir(draftDirectory(id), { recursive: true, mode: 0o700 })
   }
