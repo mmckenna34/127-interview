@@ -30,7 +30,7 @@ The prototype uses a U.S. mailing address. Apartment, suite, or unit and notes a
 | --- | --- | --- | --- |
 | Personal information | Full name | Yes | One text field |
 | Personal information | Email | Yes | Validate email format |
-| Personal information | Phone | Yes | Insert dashes as the user types. Accept a 10-digit North American number with optional `1` or `+1`. Store as text. |
+| Personal information | Phone | Yes | Require a 10-digit North American number. Insert dashes as the user types and store the result as text. |
 | Address | Street address | Yes | Address line 1 |
 | Address | Apartment, suite, or unit | No | Save an empty string when left blank |
 | Address | City | Yes | Text field |
@@ -93,7 +93,7 @@ Open `http://127.0.0.1:3000` and enter sample data across all three pages. Open 
 
 - The home page opens Personal information. Each section has its own URL, heading, and step indicator, with keyboard navigation and no horizontal scrolling at narrow widths.
 - Invalid entries stay on their current page, preserve the draft, show field errors, and focus the first invalid input. Required fields reject blank or whitespace-only values.
-- Typing `6175550100` displays `617-555-0100`. Phone also accepts pasted numbers such as `(617) 555-0100` and `+1 617-555-0100`. The browser and server reject letters, incorrect lengths, and malformed area codes or exchanges.
+- Typing `6175550100` displays `617-555-0100`. The browser and server reject country-code prefixes, letters, incorrect lengths, and malformed area codes or exchanges.
 - The ZIP field keeps only digits and requires 5 or 9 of them. The server rejects new ZIP values with letters, punctuation, or other lengths.
 - Back and Continue preserve prior entries. A refresh in the same tab restores saved sections. Opening a later step without its saved prerequisites routes to the first incomplete page.
 - Each successful Continue writes its own section to the same local draft. A valid final submission creates one parseable JSON file whose filename matches the confirmation ID and removes the draft files.

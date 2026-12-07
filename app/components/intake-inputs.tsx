@@ -71,7 +71,7 @@ export function PhoneInput({ error, defaultValue }: { error?: string; defaultVal
       label="Phone"
       type="tel"
       autoComplete="tel"
-      hint="For example, 617-555-0100."
+      hint="Use 10 digits, for example 617-555-0100."
       defaultValue={defaultValue}
       onChange={formatPhoneInput}
       error={error}

@@ -19,10 +19,10 @@ function validateEmail(value: string): string | undefined {
 }
 
 function validatePhone(value: string): string | undefined {
-  const northAmericanPhone = /^(?:\+?1[ .-]?)?(?:\([2-9]\d{2}\)|[2-9]\d{2})[ .-]?[2-9]\d{2}[ .-]?\d{4}$/
+  const northAmericanPhone = /^(?:\([2-9]\d{2}\)|[2-9]\d{2})[ .-]?[2-9]\d{2}[ .-]?\d{4}$/
 
   if (!northAmericanPhone.test(value)) {
-    return 'Enter a valid 10-digit phone number. A +1 prefix is optional.'
+    return 'Enter a valid 10-digit phone number.'
   }
 }
 

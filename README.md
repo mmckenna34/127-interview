@@ -13,7 +13,7 @@ npm run dev
 
 Open [the form](http://127.0.0.1:3000) and enter sample data.
 
-1. **Personal information.** Enter a name, email, and phone. The phone field adds dashes as you type. Continue validates and saves the section to `data/drafts/<id>/personalInformation.json`.
+1. **Personal information.** Enter a name, email, and 10-digit phone number. The phone field adds dashes as you type. Continue validates and saves the section to `data/drafts/<id>/personalInformation.json`.
 2. **Mailing address.** Enter a U.S. address and a ZIP code with 5 or 9 digits. The apartment, suite, or unit is optional. Continue validates and saves the address to `data/drafts/<id>/address.json`.
 3. **Additional information.** Add notes if needed, then select Submit. The server validates the complete record, saves it as one local JSON file at `data/submissions/<id>.json`, and removes the draft. The confirmation ID matches the JSON filename.
 

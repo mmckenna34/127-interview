@@ -39,11 +39,14 @@ export async function readDraft(id: string): Promise<IntakeDraft | null> {
   if (!personalInformation) return null
   const address = await readSection(id, 'address')
   const values = { ...personalInformation, ...address }
+  const { phone, postalCode } = values
 
-  if (typeof values.postalCode !== 'string') return values
-
-  // Older drafts stored ZIP+4 with a hyphen.
-  return { ...values, postalCode: values.postalCode.replace(/^(\d{5})-(\d{4})$/, '$1$2') }
+  // Normalize formats accepted by earlier versions when loading a saved draft.
+  return {
+    ...values,
+    phone: typeof phone === 'string' ? phone.replace(/^\+?1[ .-]?/, '') : phone,
+    postalCode: typeof postalCode === 'string' ? postalCode.replace(/^(\d{5})-(\d{4})$/, '$1$2') : postalCode,
+  }
 }
 
 export async function hasSubmission(id: string): Promise<boolean> {
