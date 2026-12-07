@@ -1,13 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { access, link, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import type { DraftSection, IntakeDraft } from './submission-fields'
 
-const dataDirectory = join(process.cwd(), 'data')
-
-export function isDraftId(value: unknown): value is string {
-  return typeof value === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(value)
-}
+const dataDirectory = resolve(process.env.INTAKE_DATA_DIR ?? 'data')
 
 function hasCode(error: unknown, code: string) {
   return error instanceof Error && 'code' in error && error.code === code

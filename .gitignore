@@ -3,4 +3,6 @@
 /next-env.d.ts
 /data/submissions/
 /data/drafts/
+/playwright-report/
+/test-results/
 *.tsbuildinfo

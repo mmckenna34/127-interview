@@ -1,4 +1,5 @@
-import { hasSubmission, isDraftId, readDraft, removeDraft, saveDraftSection } from '../../intake-storage'
+import { isDraftId } from '../../intake-api'
+import { hasSubmission, readDraft, removeDraft, saveDraftSection } from '../../intake-storage'
 import { validateDraftSection } from '../../validate-submission'
 
 export const runtime = 'nodejs'

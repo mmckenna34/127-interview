@@ -1,25 +1,31 @@
 import { randomUUID } from 'node:crypto'
-import { hasSubmission, isDraftId, readDraft, removeDraft, saveSubmission } from '../../intake-storage'
+import { isDraftId } from '../../intake-api'
+import type { SubmissionResponse } from '../../intake-api'
+import { hasSubmission, readDraft, removeDraft, saveSubmission } from '../../intake-storage'
 import { validateSubmission } from '../../validate-submission'
 
 export const runtime = 'nodejs'
+
+function reply(body: SubmissionResponse, status = 200) {
+  return Response.json(body, { status })
+}
 
 export async function POST(request: Request) {
   const input: unknown = await request.json().catch(() => undefined)
   const { draftId, notes } = (input ?? {}) as Record<string, unknown>
 
   if (draftId !== undefined && !isDraftId(draftId)) {
-    return Response.json({ message: 'Invalid draft ID.' }, { status: 400 })
+    return reply({ message: 'Invalid draft ID.' }, 400)
   }
 
   try {
-    if (draftId && await hasSubmission(draftId)) return Response.json({ id: draftId })
+    if (draftId && await hasSubmission(draftId)) return reply({ id: draftId })
 
     const draft = draftId ? await readDraft(draftId) : null
     const validation = validateSubmission(draftId ? { ...draft, notes } : input)
     if (!validation.valid) {
-      if (draftId && await hasSubmission(draftId)) return Response.json({ id: draftId })
-      return Response.json(validation.error, { status: 400 })
+      if (draftId && await hasSubmission(draftId)) return reply({ id: draftId })
+      return reply(validation.error, 400)
     }
 
     const id = draftId ?? randomUUID()
@@ -45,8 +51,8 @@ export async function POST(request: Request) {
 
     await saveSubmission(id, record)
     if (draftId) await removeDraft(draftId).catch(() => undefined)
-    return Response.json({ id }, { status: 201 })
+    return reply({ id }, 201)
   } catch {
-    return Response.json({ message: 'Your submission could not be saved. Try again.' }, { status: 500 })
+    return reply({ message: 'Your submission could not be saved. Try again.' }, 500)
   }
 }

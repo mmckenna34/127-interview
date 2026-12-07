@@ -4,7 +4,7 @@ This Next.js prototype collects sample personal information and a U.S. mailing a
 
 ## Run locally
 
-Use Node.js 20.9 or later and run these commands from the project directory.
+Use Node.js 20.19 or later in the 20.x line, 22.13 or later in the 22.x line, or 24 and later. Run these commands from the project directory.
 
 ```sh
 npm ci
@@ -26,4 +26,14 @@ Back keeps your entries as you move between pages. Refreshing in the same tab re
 3. Submit with `02108` as the ZIP code and leave the unit and notes blank. Check that the confirmation ID matches the filename, the ZIP keeps its leading zero, `address.line2` is an empty string, and the record omits `notes`.
 4. Submit a second sample and check that its confirmation shows a different ID. Restart the server and confirm both completed records are still on disk.
 
-Run `npm run typecheck` and `npm run build` to check the project. See [the PRD](PRD.md) for the full acceptance criteria.
+## Project checks
+
+```sh
+npm run lint
+npm run format:check
+npm run typecheck
+npx playwright install chromium
+npm run test:e2e
+```
+
+`npm run format` applies Prettier. The browser tests build the app and use a separate local server and temporary data directory. See [the PRD](PRD.md) for the full acceptance criteria.

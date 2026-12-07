@@ -1,25 +1,31 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import { isSubmissionReceipt, readSubmissionError } from '../intake-api'
 import { draftSectionFieldNames } from '../submission-fields'
 import type { DraftSection, FieldErrors, FieldName, IntakeDraft } from '../submission-fields'
 
 type IntakeDraftContext = {
   draft: IntakeDraft
-  draftId: string | null
   ensureDraftId: () => string
   updateDraft: (values: IntakeDraft) => void
   markSectionSaved: (values: IntakeDraft) => void
   isSectionSaved: (section: DraftSection) => boolean
   errors: FieldErrors
   setErrors: (errors: FieldErrors) => void
+  restoreStatus: 'loading' | 'ready' | 'failed'
+  retryRestore: () => void
+  isSubmitting: boolean
+  submissionMessage: string
+  submitDraft: (notes: string) => Promise<FieldErrors | undefined>
   confirmationId: string | null
-  completeDraft: (id: string) => void
+  startNewSubmission: () => void
 }
 
 const DraftContext = createContext<IntakeDraftContext | null>(null)
 const draftStorageKey = 'intakeDraftId'
+const submissionError = 'Your submission could not be saved. Try again.'
 
 export function readDraftFields(form: HTMLFormElement, names: readonly FieldName[]): IntakeDraft {
   const data = new FormData(form)
@@ -32,14 +38,18 @@ export function IntakeDraftProvider({ children }: { children: ReactNode }) {
   const [draftId, setDraftId] = useState<string | null>(null)
   const [errors, setErrors] = useState<FieldErrors>({})
   const [confirmationId, setConfirmationId] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [restoreFailed, setRestoreFailed] = useState(false)
+  const [restoreStatus, setRestoreStatus] = useState<IntakeDraftContext['restoreStatus']>('loading')
   const [restoreAttempt, setRestoreAttempt] = useState(0)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submissionMessage, setSubmissionMessage] = useState('')
+  const submitting = useRef(false)
 
   useEffect(() => {
     const controller = new AbortController()
 
     async function restoreDraft() {
+      let status: IntakeDraftContext['restoreStatus'] = 'ready'
+
       try {
         const id = sessionStorage.getItem(draftStorageKey)
         if (!id) return
@@ -62,15 +72,20 @@ export function IntakeDraftProvider({ children }: { children: ReactNode }) {
           setDraftId(id)
         }
       } catch {
-        if (!controller.signal.aborted) setRestoreFailed(true)
+        status = 'failed'
       } finally {
-        if (!controller.signal.aborted) setLoading(false)
+        if (!controller.signal.aborted) setRestoreStatus(status)
       }
     }
 
     void restoreDraft()
     return () => controller.abort()
   }, [restoreAttempt])
+
+  function retryRestore() {
+    setRestoreStatus('loading')
+    setRestoreAttempt((attempt) => attempt + 1)
+  }
 
   function ensureDraftId() {
     if (draftId) return draftId
@@ -83,6 +98,7 @@ export function IntakeDraftProvider({ children }: { children: ReactNode }) {
   }
 
   function updateDraft(values: IntakeDraft) {
+    if (submitting.current) return
     setDraft((current) => ({ ...current, ...values }))
   }
 
@@ -105,25 +121,51 @@ export function IntakeDraftProvider({ children }: { children: ReactNode }) {
     sessionStorage.removeItem(draftStorageKey)
   }
 
-  if (loading) return <main><p role="status">Loading intake form…</p></main>
+  function startNewSubmission() {
+    setConfirmationId(null)
+    setSubmissionMessage('')
+  }
 
-  if (restoreFailed) {
-    return (
-      <main>
-        <p className="feedback error" role="alert">Your saved draft could not be loaded.</p>
-        <button type="button" onClick={() => {
-          setRestoreFailed(false)
-          setLoading(true)
-          setRestoreAttempt((attempt) => attempt + 1)
-        }}>Retry</button>
-      </main>
-    )
+  async function submitDraft(notes: string): Promise<FieldErrors | undefined> {
+    if (!draftId || submitting.current) return
+
+    submitting.current = true
+    setIsSubmitting(true)
+    setSubmissionMessage('')
+
+    try {
+      const response = await fetch('/api/submissions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ draftId, notes }),
+      })
+      const payload: unknown = await response.json()
+
+      if (response.ok && isSubmissionReceipt(payload, draftId)) {
+        completeDraft(payload.id)
+        return
+      }
+
+      const error = response.ok ? undefined : readSubmissionError(payload)
+      if (error && 'fieldErrors' in error) {
+        setErrors(error.fieldErrors)
+        return error.fieldErrors
+      }
+
+      setSubmissionMessage(error?.message ?? submissionError)
+    } catch {
+      setSubmissionMessage(submissionError)
+    } finally {
+      submitting.current = false
+      setIsSubmitting(false)
+    }
   }
 
   return (
     <DraftContext.Provider value={{
-      draft, draftId, ensureDraftId, updateDraft, markSectionSaved, isSectionSaved,
-      errors, setErrors, confirmationId, completeDraft,
+      draft, ensureDraftId, updateDraft, markSectionSaved, isSectionSaved,
+      errors, setErrors, restoreStatus, retryRestore, isSubmitting, submissionMessage,
+      submitDraft, confirmationId, startNewSubmission,
     }}>
       {children}
     </DraftContext.Provider>

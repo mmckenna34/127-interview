@@ -10,7 +10,7 @@ Each section has its own URL. The form validates each section before advancing. 
 
 ## Page flow
 
-The home page opens the Personal information step. Each page shows its section heading and current step out of three.
+The home page opens the Personal information step. Each page renders its section heading and step indicator on the server. The form controls load after the browser restores the draft.
 
 | Step | Page | Forward action | Validation |
 | --- | --- | --- | --- |
@@ -42,7 +42,7 @@ The prototype uses a U.S. mailing address. Apartment, suite, or unit and notes a
 
 1. Each page uses the shared input components and pure validation rules. Continue submits the current section to `POST /api/drafts`. The server validates and writes that section before the browser advances. A failed save keeps the entries on the current page for retry.
 2. The browser sends the draft ID and notes to `POST /api/submissions`. The server loads the saved sections, trims surrounding whitespace, and validates all three sections. If the server finds invalid fields, the form keeps the draft, opens the first page with an error, and displays that page’s field errors. [Next.js Route Handlers](https://nextjs.org/docs/app/api-reference/file-conventions/route)
-3. While a save is pending, the form disables the forward action. After the server saves the complete file, the last page shows a confirmation with the submission ID and clears the draft. A **Start a new submission** action opens the first page. If the final save fails, the last page keeps the draft and lets the tester retry.
+3. While a save is pending, the form disables the forward action. A pending final submission also locks editing if the tester goes back in browser history. The form clears its draft after receiving a valid confirmation ID for that draft. If the tester went back while waiting, the form returns them to the confirmation. A **Start a new submission** action opens the first page. A failed write or invalid confirmation response keeps the draft available for retry.
 
 ## Local storage
 
@@ -100,5 +100,6 @@ Open `http://127.0.0.1:3000` and enter sample data across all three pages. Open 
 - A direct API request with invalid values creates no file. If final API validation reports an error on an earlier page, the form opens that page and shows its errors with the draft intact.
 - Leaving notes and unit blank succeeds. Notes longer than 2,000 characters fail validation. A leading-zero ZIP remains intact in the saved record.
 - A double-click during submission sends one request. Two separate valid submissions create two distinct files.
+- Browser Back during a pending final submission preserves the draft and keeps earlier pages locked until the request finishes. A malformed successful response leaves the draft available for retry.
 - If the data directory is unwritable, the form shows a save error, keeps the entries, and allows a retry. It shows no success confirmation for the failed attempt.
 - After restarting the dev server, previously saved records remain on disk.
